@@ -236,6 +236,48 @@
     };
   }
 
+  const MASTERED_COIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+  const DAILY_GOAL_BONUS_COINS = 5;
+
+  function getModuleBaseCoins(moduleType) {
+    if (moduleType === "type-in") return 3;
+    if (moduleType === "sentence-builder") return 2;
+    return 1;
+  }
+
+  function getTaskRewardPreview(taskKey, moduleType) {
+    const base = getModuleBaseCoins(moduleType);
+    const stat = taskKey ? state.taskStats[taskKey] : null;
+    if (!stat || (stat.streak || 0) < 2) {
+      return { coins: base, stars: 1, reason: "full" };
+    }
+    const lastAward = stat.lastCoinAt || stat.lastSeen || 0;
+    if (Date.now() - lastAward >= MASTERED_COIN_COOLDOWN_MS) {
+      return { coins: 1, stars: 1, reason: "refresh" };
+    }
+    return { coins: 0, stars: 1, reason: "mastered" };
+  }
+
+  function getModuleRewardSummary(mod) {
+    const tasks = (mod && mod.tasks) || [];
+    const baseCoins = getModuleBaseCoins(mod && mod.type);
+    let rewardableCount = 0;
+    let maxCoins = 0;
+    for (let i = 0; i < tasks.length; i++) {
+      const p = getTaskRewardPreview(tasks[i]._key, mod.type);
+      if (p.coins > 0) {
+        rewardableCount += 1;
+        if (p.coins > maxCoins) maxCoins = p.coins;
+      }
+    }
+    return {
+      baseCoins: baseCoins,
+      rewardableCount: rewardableCount,
+      maxCoins: maxCoins,
+      total: tasks.length
+    };
+  }
+
   const OUTFITS = [
     { id: "classic", name: "Klassik-Lumi", desc: "Reagiert mit 3 Stimmungen!", price: 0, preview: "assets/img/mascot-happy.png" },
     { id: "wizard", name: "Zauberer-Lumi", desc: "Mit magischem Sternenhut", price: 15, preview: "assets/img/lumi-wizard.png" },
@@ -576,22 +618,41 @@
     },
 
     getTaskStat(taskKey) {
-      return state.taskStats[taskKey] || { attempts: 0, correct: 0, wrong: 0, streak: 0, lastSeen: 0 };
+      return state.taskStats[taskKey] || { attempts: 0, correct: 0, wrong: 0, streak: 0, lastSeen: 0, lastCoinAt: 0 };
     },
 
-    recordTaskResult(taskKey, isCorrect, isRetry) {
+    getModuleBaseCoins(moduleType) {
+      return getModuleBaseCoins(moduleType);
+    },
+
+    getTaskRewardPreview(taskKey, moduleType) {
+      return getTaskRewardPreview(taskKey, moduleType);
+    },
+
+    getModuleRewardSummary(mod) {
+      return getModuleRewardSummary(mod);
+    },
+
+    recordTaskResult(taskKey, isCorrect, isRetry, moduleType) {
       normalizeDaily(state);
-      const prev = state.taskStats[taskKey] || { attempts: 0, correct: 0, wrong: 0, streak: 0, lastSeen: 0 };
+      const preview = getTaskRewardPreview(taskKey, moduleType);
+      const prev = state.taskStats[taskKey] || { attempts: 0, correct: 0, wrong: 0, streak: 0, lastSeen: 0, lastCoinAt: 0 };
       prev.attempts += 1;
       prev.lastSeen = Date.now();
 
       let dailyGoalJustReached = false;
+      let earnedCoins = 0;
+      let dailyBonusCoins = 0;
 
       if (isCorrect) {
         prev.correct += 1;
         prev.streak += 1;
         state.stars += 1;
-        state.coins = (state.coins || 0) + 1;
+        earnedCoins = preview.coins;
+        if (earnedCoins > 0) {
+          state.coins = (state.coins || 0) + earnedCoins;
+          prev.lastCoinAt = Date.now();
+        }
         state.streak += 1;
         if (state.streak > state.bestStreak) {
           state.bestStreak = state.streak;
@@ -608,6 +669,8 @@
           }
           state.daily.lastGoalMetDate = today;
           dailyGoalJustReached = true;
+          dailyBonusCoins = DAILY_GOAL_BONUS_COINS;
+          state.coins = (state.coins || 0) + dailyBonusCoins;
         }
       } else {
         prev.wrong += 1;
@@ -629,13 +692,16 @@
       return {
         stars: state.stars,
         coins: state.coins,
+        earnedCoins: earnedCoins,
+        dailyBonusCoins: dailyBonusCoins,
+        rewardReason: preview.reason,
         streak: state.streak,
         newlyUnlockedBadges: newlyUnlockedBadges,
         dailyGoalJustReached: dailyGoalJustReached
       };
     },
 
-    recordModuleComplete(moduleId, score, total) {
+    recordModuleComplete(moduleId, score, total, moduleData) {
       state.roundsCompleted += 1;
       const existing = state.bestScores[moduleId] || { bestScore: 0, bestTotal: total || 10, plays: 0 };
       existing.plays = (existing.plays || 0) + 1;
@@ -655,8 +721,27 @@
       if (isPerfect) {
         newlyGrantedGift = createMilestoneGift("first-perfect", "Fehlerfrei-Paket!");
       }
-      if (!newlyGrantedGift && state.roundsCompleted > 0 && state.roundsCompleted % 3 === 0) {
-        newlyGrantedGift = createMilestoneGift("rounds-" + state.roundsCompleted, "Fleiß-Überraschung!");
+      if (!newlyGrantedGift && moduleData) {
+        const m = this.getModuleMastery(moduleData);
+        if (m && m.percent >= 80) {
+          newlyGrantedGift = createMilestoneGift("mastered-" + moduleId, "Modul gemeistert!");
+        }
+      }
+      if (
+        !newlyGrantedGift &&
+        isPerfect &&
+        moduleData &&
+        (moduleData.type === "type-in" || moduleData.type === "sentence-builder")
+      ) {
+        newlyGrantedGift = createMilestoneGift("hard-perfect-" + moduleId, "Profi-Runde!");
+      }
+      if (
+        !newlyGrantedGift &&
+        state.daily &&
+        state.daily.streakDays > 0 &&
+        state.daily.streakDays % 3 === 0
+      ) {
+        newlyGrantedGift = createMilestoneGift("streak-days-" + state.daily.streakDays, "Fleiß-Paket!");
       }
 
       const newlyUnlockedBadges = checkBadges({

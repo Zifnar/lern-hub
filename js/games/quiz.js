@@ -62,6 +62,9 @@
       let isChecked = false;
       let lastIsCorrect = null;
       let hintVisible = false;
+      let roundEarnedCoins = 0;
+      let currentTaskPreview = { coins: 1, stars: 1, reason: "full" };
+      let lastEarnedCoins = 0;
       let destroyed = false;
 
       function pickTasks() {
@@ -82,6 +85,7 @@
         currentIndex = 0;
         firstTryScore = 0;
         retrySolvedCount = 0;
+        roundEarnedCoins = 0;
 
         if (activeTasks.length === 0) {
           drawEmpty();
@@ -97,6 +101,11 @@
         isChecked = false;
         lastIsCorrect = null;
         hintVisible = false;
+        currentTaskPreview =
+          LernHub.Storage && typeof LernHub.Storage.getTaskRewardPreview === "function"
+            ? LernHub.Storage.getTaskRewardPreview(task._key, moduleData.type)
+            : { coins: 1, stars: 1, reason: "full" };
+        lastEarnedCoins = 0;
 
         if (ctx.onProgress) {
           ctx.onProgress(currentIndex + 1, activeTasks.length, isRetryPhase);
@@ -139,6 +148,10 @@
         }
 
         const res = ctx.onAnswer ? ctx.onAnswer(task, isCorrect, isRetryPhase) : { streak: 0 };
+        lastEarnedCoins = isCorrect && res ? res.earnedCoins || 0 : 0;
+        if (isCorrect && res) {
+          roundEarnedCoins += (res.earnedCoins || 0) + (res.dailyBonusCoins || 0);
+        }
         playSound(isCorrect ? "correct" : "wrong", res && res.streak);
 
         if (ctx.onMascot) {
@@ -226,11 +239,22 @@
             <div class="prompt-box">
               <div class="prompt-top-row">
                 <div class="prompt-label">${escapeHtml(task.category || "Grammatik-Check")}</div>
-                ${
-                  task.hint && !hintVisible && !isChecked
-                    ? `<button type="button" id="btn-show-hint" class="btn-hint">💡 Tipp</button>`
-                    : ""
-                }
+                <div class="prompt-top-right">
+                  ${
+                    isChecked && lastIsCorrect
+                      ? lastEarnedCoins > 0
+                        ? `<span class="task-reward-chip is-earned is-coins is-tier-${lastEarnedCoins}">✓ +${lastEarnedCoins} 🪙</span>`
+                        : `<span class="task-reward-chip is-earned is-star-only">✓ +1 ⭐</span>`
+                      : currentTaskPreview.coins > 0
+                        ? `<span class="task-reward-chip is-coins is-tier-${currentTaskPreview.coins}" title="Münzen bei richtiger Antwort">🪙 +${currentTaskPreview.coins}</span>`
+                        : `<span class="task-reward-chip is-star-only" title="Schon gemeistert – bringt ⭐">✅ ⭐</span>`
+                  }
+                  ${
+                    task.hint && !hintVisible && !isChecked
+                      ? `<button type="button" id="btn-show-hint" class="btn-hint">💡 Tipp</button>`
+                      : ""
+                  }
+                </div>
               </div>
               <div class="prompt-text">${escapeHtml(task.question)}</div>
               ${task.subtext ? `<div class="prompt-subtext">${escapeHtml(task.subtext)}</div>` : ""}
@@ -361,6 +385,10 @@
               ${isPerfect ? `<img src="assets/img/trophy-star.png" alt="Pokal" class="summary-trophy" />` : ""}
             </div>
             <h3>${isPerfect ? "🏆 Fehlerfreie Meister-Runde!" : "🎉 Runde geschafft!"}</h3>
+            <div class="summary-rewards">
+              <span class="summary-reward-pill is-stars">⭐ +${firstTryScore + retrySolvedCount}</span>
+              <span class="summary-reward-pill is-coins ${roundEarnedCoins === 0 ? "is-zero" : ""}">🪙 +${roundEarnedCoins}</span>
+            </div>
             <p class="summary-score">
               Du hast <strong>${firstTryScore} von ${initialCount}</strong> Fragen beim ersten Versuch richtig beantwortet!
             </p>

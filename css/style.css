@@ -2350,3 +2350,140 @@ body {
 [data-theme="dark"] .path-lumi-pin {
   box-shadow: 0 0 18px rgba(99, 102, 241, 0.3);
 }
+
+/* Fair-Play Reward Indicators (Minimal Text, Clear Icons) */
+.prompt-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.reward-pill,
+.task-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.reward-pill.is-coins,
+.task-reward-chip.is-coins {
+  background: #fef9c3;
+  border-color: #fde047;
+  color: #854d0e;
+}
+
+.reward-pill.is-coins.is-tier-2,
+.task-reward-chip.is-coins.is-tier-2 {
+  background: #fef3c7;
+  border-color: #fbbf24;
+  color: #92400e;
+}
+
+.reward-pill.is-coins.is-tier-3,
+.task-reward-chip.is-coins.is-tier-3 {
+  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%);
+  border-color: #d97706;
+  color: #78350f;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
+}
+
+.reward-pill.is-done,
+.task-reward-chip.is-star-only {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.task-reward-chip.is-earned {
+  animation: rewardPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.summary-rewards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0.65rem 0 0.85rem;
+  flex-wrap: wrap;
+}
+
+.summary-reward-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+}
+
+.summary-reward-pill.is-stars {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #3730a3;
+}
+
+.summary-reward-pill.is-coins {
+  background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+  border-color: #f59e0b;
+  color: #78350f;
+}
+
+.summary-reward-pill.is-coins.is-zero {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+.stat-coins.coin-bump {
+  animation: rewardPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes rewardPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+[data-theme="dark"] .reward-pill.is-coins,
+[data-theme="dark"] .task-reward-chip.is-coins {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+[data-theme="dark"] .reward-pill.is-coins.is-tier-3,
+[data-theme="dark"] .task-reward-chip.is-coins.is-tier-3 {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.38) 0%, rgba(217, 119, 6, 0.45) 100%);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+[data-theme="dark"] .reward-pill.is-done,
+[data-theme="dark"] .task-reward-chip.is-star-only,
+[data-theme="dark"] .summary-reward-pill.is-coins.is-zero {
+  background: rgba(51, 65, 85, 0.7);
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .summary-reward-pill.is-stars {
+  background: rgba(99, 102, 241, 0.24);
+  border-color: rgba(129, 140, 248, 0.5);
+  color: #e0e7ff;
+}
+
+[data-theme="dark"] .summary-reward-pill.is-coins {
+  background: rgba(245, 158, 11, 0.28);
+  border-color: #fbbf24;
+  color: #fde68a;
+}

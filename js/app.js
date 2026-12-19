@@ -175,8 +175,17 @@
       } else {
         heroActionBtn.textContent = "🎲 Zufalls-Übung starten";
         heroSubtitle.textContent =
-          "Lumi hat frische Aufgaben für dich gemischt. Jede richtige Antwort bringt +1 ⭐ und +1 🪙 für Lumi!";
+          "Neue & knifflige Aufgaben bringen bis zu +3 🪙 für Lumis Welt!";
       }
+    }
+
+    function renderModuleRewardPill(mod) {
+      if (typeof Storage.getModuleRewardSummary !== "function") return "";
+      const summary = Storage.getModuleRewardSummary(mod);
+      if (summary.rewardableCount > 0) {
+        return `<span class="reward-pill is-coins is-tier-${summary.maxCoins}" title="${summary.rewardableCount} von ${summary.total} Aufgaben bringen heute +${summary.maxCoins} 🪙">🪙 +${summary.maxCoins}</span>`;
+      }
+      return `<span class="reward-pill is-done" title="Heute schon gemeistert – gibt ⭐ Sterne, ab morgen wieder 🪙">✅ ⭐</span>`;
     }
 
     function renderFilters(allModules) {
@@ -360,6 +369,7 @@
                   <article class="path-step-card">
                     <div class="module-badges-row">
                       <span class="badge-type">${escapeHtml(mod.icon)} ${escapeHtml(mod.badgeLabel)}</span>
+                      ${renderModuleRewardPill(mod)}
                       <span class="badge" style="background: ${escapeHtml(subjMeta.softBg)}; color: ${escapeHtml(subjMeta.color)}">
                         ${mastery.percent} % gemeistert
                       </span>
@@ -446,6 +456,7 @@
                     ${escapeHtml(subjMeta.icon)} ${escapeHtml(mod.subject)}${mod.grade ? ` · Kl. ${escapeHtml(mod.grade)}` : ""}
                   </span>
                   <span class="badge-type">${escapeHtml(mod.icon)} ${escapeHtml(mod.badgeLabel)}</span>
+                  ${renderModuleRewardPill(mod)}
                 </div>
                 <h3>${escapeHtml(mod.title)}</h3>
                 <p>${escapeHtml(mod.description)}</p>
@@ -553,7 +564,7 @@
 
     function notifyRewards(newlyUnlockedBadges, dailyGoalJustReached) {
       if (dailyGoalJustReached) {
-        Feedback.showToast("🎯", "Tagesziel erreicht!", "Super durchgehalten heute!");
+        Feedback.showToast("🎯", "Tagesziel erreicht! +5 🪙", "Super durchgehalten heute!");
       }
       if (Array.isArray(newlyUnlockedBadges) && newlyUnlockedBadges.length > 0) {
         Feedback.play("badge");
@@ -561,6 +572,14 @@
           Feedback.showToast(b.icon, `Neues Abzeichen: ${b.title}`, b.desc);
         });
       }
+    }
+
+    function pulseCoinCounter() {
+      const pill = totalCoinsEl && totalCoinsEl.closest ? totalCoinsEl.closest(".stat-coins") : null;
+      if (!pill) return;
+      pill.classList.remove("coin-bump");
+      void pill.offsetWidth;
+      pill.classList.add("coin-bump");
     }
 
     function showDashboard() {
@@ -642,8 +661,11 @@
         },
         onAnswer(task, isCorrect, isRetry) {
           const taskKey = (task && task._key) || `${mod.id}::unknown`;
-          const res = Storage.recordTaskResult(taskKey, isCorrect, isRetry);
+          const res = Storage.recordTaskResult(taskKey, isCorrect, isRetry, mod.type);
           updateHeaderStats();
+          if ((res.earnedCoins || 0) + (res.dailyBonusCoins || 0) > 0) {
+            pulseCoinCounter();
+          }
           notifyRewards(res.newlyUnlockedBadges, res.dailyGoalJustReached);
           return res;
         },
@@ -651,7 +673,7 @@
           updateMascot(mood, message);
         },
         onModuleComplete(id, score, total) {
-          const res = Storage.recordModuleComplete(id, score, total);
+          const res = Storage.recordModuleComplete(id, score, total, mod);
           updateHeaderStats();
           notifyRewards(res.newlyUnlockedBadges, false);
           if (res.newlyGrantedGift) {
