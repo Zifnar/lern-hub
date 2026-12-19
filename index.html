@@ -23,6 +23,7 @@
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/world.css" />
 </head>
 <body>
   <header class="topbar">
@@ -35,6 +36,10 @@
       </button>
 
       <div class="stats-bar">
+        <button type="button" id="btn-open-world" class="stat-pill stat-pill-btn stat-world" title="Lumis Welt öffnen">
+          🏡 Lumis Welt
+          <span class="world-gift-dot hidden" id="world-gift-dot">0</span>
+        </button>
         <span class="stat-pill stat-stars" title="Gesammelte Sterne (Level)">⭐ <strong id="total-stars">0</strong></span>
         <span class="stat-pill stat-streak" title="Aktuelle Serie">🔥 <strong id="current-streak">0</strong></span>
         <button type="button" id="btn-open-wardrobe" class="stat-pill stat-pill-btn stat-coins" title="Lumi-Garderobe &amp; Münzen">
@@ -83,6 +88,9 @@
             <div class="hero-actions">
               <button type="button" id="btn-hero-action" class="btn btn-gold">
                 🎲 Zufalls-Übung starten
+              </button>
+              <button type="button" id="btn-hero-world" class="btn btn-glass">
+                🏡 Lumis Welt besuchen
               </button>
               <button type="button" id="btn-hero-wardrobe" class="btn btn-glass">
                 🦊 Lumi-Garderobe
@@ -161,6 +169,11 @@
       <!-- Hier rendert die jeweilige Spiel-Engine hinein -->
       <div id="game-stage" class="game-stage"></div>
     </section>
+
+    <!-- Ansicht 3: Lumis Welt (Toca-Boca-Style 2D-Raum) -->
+    <section id="view-world" class="view view-world">
+      <div id="world-root"></div>
+    </section>
   </main>
 
   <!-- Abzeichen & Einstellungen Modal -->
@@ -190,6 +203,18 @@
           <span>🗣️ Englische Lösungen bei Treffer automatisch vorlesen</span>
           <input type="checkbox" id="chk-autospeak" />
         </label>
+      </div>
+
+      <div class="backup-box">
+        <div class="backup-box-info">
+          <span class="backup-box-title">💾 Spielstand sichern (Backup)</span>
+          <span class="backup-box-desc">Speichert Sterne, Münzen, Outfits und Lumis Welt als Datei.</span>
+        </div>
+        <div class="backup-box-actions">
+          <button type="button" id="btn-export-backup" class="btn btn-secondary btn-compact">⬇️ Speichern</button>
+          <button type="button" id="btn-import-backup" class="btn btn-secondary btn-compact">⬆️ Laden</button>
+          <input type="file" id="input-import-backup" accept=".json,application/json" class="hidden" />
+        </div>
       </div>
 
       <div class="modal-footer">
@@ -267,6 +292,10 @@
   <script src="js/games/sentence-builder.js"></script>
   <script src="js/games/quiz.js"></script>
   <script src="js/games/type-in.js"></script>
+
+  <!-- Lumis Welt (2D-Puppenhaus) -->
+  <script src="js/world/world-catalog.js"></script>
+  <script src="js/world/world-engine.js"></script>
 
   <!-- Daten-Manifest & Loader -->
   <script src="data/manifest.js"></script>

@@ -23,8 +23,218 @@
     { id: "mistake-crusher", icon: "🎯", title: "Fehler-Bezwinger", desc: "Eine „Zweite Chance“-Aufgabe geknackt" },
     { id: "daily-goal", icon: "🏆", title: "Tages-Champion", desc: "Das Tagesziel erreicht" },
     { id: "fashion-fan", icon: "🎨", title: "Lumi-Stylist", desc: "Erstes Outfit oder neuen Rahmen freigeschaltet" },
-    { id: "cheatsheet-reader", icon: "📖", title: "Schlauer Fuchs", desc: "Einen Grammatik-Spickzettel genutzt" }
+    { id: "cheatsheet-reader", icon: "📖", title: "Schlauer Fuchs", desc: "Einen Grammatik-Spickzettel genutzt" },
+    { id: "world-visitor", icon: "🏡", title: "Welt-Entdecker", desc: "Lumis Welt zum ersten Mal besucht" },
+    { id: "world-decorator", icon: "🛋️", title: "Raum-Designer", desc: "Erstes Item für Lumis Welt gekauft" }
   ];
+
+  const WORLD_STARTER_ITEMS = [
+    "char-lumi",
+    "pet-mochi",
+    "furn-bed",
+    "furn-rug",
+    "furn-table",
+    "furn-lamp",
+    "furn-bookshelf",
+    "furn-plant",
+    "prop-apple",
+    "prop-cupcake",
+    "prop-book",
+    "prop-watering-can",
+    "prop-radio",
+    "prop-plushie",
+    "prop-hat-party",
+    "acc-glasses-star",
+    "acc-neck-bow",
+    "outfit-lumi-pajama",
+    "furn-wardrobe"
+  ];
+
+  const WORLD_GIFT_POOL = [
+    "pet-owl",
+    "pet-corgi",
+    "prop-hat-laurel",
+    "prop-wand",
+    "prop-telescope",
+    "pet-cat",
+    "prop-tea",
+    "furn-tent",
+    "prop-lamp-london",
+    "prop-pillar",
+    "outfit-lumi-wizard",
+    "acc-cape-star"
+  ];
+
+  const WORLD_GIFT_LABELS = {
+    "pet-owl": { title: "Ein gefiederter Freund!", subtitle: "Pip die Eule möchte einziehen." },
+    "pet-corgi": { title: "Englisch-Überraschung!", subtitle: "Biscuit der Corgi wedelt schon." },
+    "prop-hat-laurel": { title: "Römer-Schatz!", subtitle: "Ein echter Lorbeerkranz für Lumi." },
+    "prop-wand": { title: "Magisches Paket!", subtitle: "Ein funkelnder Sternen-Zauberstab." },
+    "prop-telescope": { title: "Sternen-Entdeckung!", subtitle: "Ein Teleskop für Nacht-Abenteuer." },
+    "pet-cat": { title: "Miau-Paket!", subtitle: "Luna die Katze schnurrt schon." },
+    "prop-tea": { title: "Tea-Time-Gruß!", subtitle: "Eine gemütliche Teekanne." },
+    "furn-tent": { title: "Gemütliches Zelt!", subtitle: "Ein Tipi mit Lichterkette." },
+    "prop-lamp-london": { title: "London-Lampe!", subtitle: "Leuchtet wie eine rote Telefonzelle." },
+    "prop-pillar": { title: "Antike Deko!", subtitle: "Eine kleine Römer-Säule." },
+    "outfit-lumi-wizard": { title: "Zauberer-Robe!", subtitle: "Ein magisches Outfit für Lumi & Freunde!" },
+    "acc-cape-star": { title: "Sternen-Umhang!", subtitle: "Passt allen deinen Freunden!" }
+  };
+
+  function cloneJson(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function createDefaultRoomPlacements(roomId) {
+    if (roomId === "garden-cafe") {
+      return [
+        { uid: "gc-table-1", itemId: "furn-table", x: 52, y: 78, flipped: false, state: {} },
+        { uid: "gc-plant-1", itemId: "furn-plant", x: 22, y: 76, flipped: false, state: { stage: 1 } },
+        { uid: "gc-lumi-1", itemId: "char-lumi", x: 38, y: 85, flipped: false, state: { pose: "idle", hatId: null, heldItemId: null } },
+        { uid: "gc-apple-1", itemId: "prop-apple", x: 49, y: 68, flipped: false, state: { onSurfaceUid: "gc-table-1" } },
+        { uid: "gc-can-1", itemId: "prop-watering-can", x: 76, y: 84, flipped: false, state: {} }
+      ];
+    }
+    return [
+      { uid: "cr-rug-1", itemId: "furn-rug", x: 50, y: 88, flipped: false, state: {} },
+      { uid: "cr-bed-1", itemId: "furn-bed", x: 20, y: 80, flipped: false, state: {} },
+      { uid: "cr-bookshelf-1", itemId: "furn-bookshelf", x: 80, y: 78, flipped: false, state: {} },
+      { uid: "cr-table-1", itemId: "furn-table", x: 52, y: 82, flipped: false, state: {} },
+      { uid: "cr-lamp-1", itemId: "furn-lamp", x: 9, y: 79, flipped: false, state: { on: true } },
+      { uid: "cr-plant-1", itemId: "furn-plant", x: 92, y: 85, flipped: false, state: { stage: 0 } },
+      { uid: "cr-radio-1", itemId: "prop-radio", x: 80, y: 55, flipped: false, state: { on: false, onSurfaceUid: "cr-bookshelf-1" } },
+      { uid: "cr-apple-1", itemId: "prop-apple", x: 48, y: 71, flipped: false, state: { onSurfaceUid: "cr-table-1" } },
+      { uid: "cr-cupcake-1", itemId: "prop-cupcake", x: 56, y: 71, flipped: false, state: { onSurfaceUid: "cr-table-1" } },
+      { uid: "cr-can-1", itemId: "prop-watering-can", x: 85, y: 92, flipped: false, state: {} },
+      { uid: "cr-lumi-1", itemId: "char-lumi", x: 36, y: 89, flipped: false, state: { pose: "idle", hatId: null, heldItemId: null } },
+      { uid: "cr-mochi-1", itemId: "pet-mochi", x: 64, y: 91, flipped: false, state: { pose: "idle", hatId: null } }
+    ];
+  }
+
+  const VALID_WORLD_STYLES = ["soft3d"];
+
+  function createDefaultWorldState() {
+    return {
+      activeRoom: "cozy-room",
+      artStyle: "soft3d",
+      unlockedRooms: ["cozy-room"],
+      ownedItems: WORLD_STARTER_ITEMS.slice(),
+      rooms: {
+        "cozy-room": {
+          timeOfDay: "day",
+          fairyLights: false,
+          placements: createDefaultRoomPlacements("cozy-room")
+        },
+        "garden-cafe": {
+          timeOfDay: "day",
+          fairyLights: true,
+          placements: createDefaultRoomPlacements("garden-cafe")
+        }
+      },
+      pendingGifts: [
+        {
+          id: "welcome-gift",
+          title: "Willkommens-Paket",
+          subtitle: "Tippe zum Auspacken!",
+          itemId: "pet-owl"
+        }
+      ],
+      claimedGiftIds: [],
+      claimedMilestones: []
+    };
+  }
+
+  function normalizeRoom(rawRoom, fallbackRoomId) {
+    const base = {
+      timeOfDay: "day",
+      fairyLights: fallbackRoomId === "garden-cafe",
+      placements: createDefaultRoomPlacements(fallbackRoomId)
+    };
+    if (!rawRoom || typeof rawRoom !== "object") return base;
+
+    const placements = Array.isArray(rawRoom.placements)
+      ? rawRoom.placements
+          .filter((p) => p && typeof p.itemId === "string" && p.itemId.length > 0)
+          .map((p, idx) => ({
+            uid: typeof p.uid === "string" && p.uid.length > 0 ? p.uid : fallbackRoomId + "-p-" + idx,
+            itemId: p.itemId,
+            x: typeof p.x === "number" && isFinite(p.x) ? Math.min(398, Math.max(2, p.x)) : 50,
+            y: typeof p.y === "number" && isFinite(p.y) ? Math.min(98, Math.max(12, p.y)) : 75,
+            flipped: Boolean(p.flipped),
+            state: p.state && typeof p.state === "object" ? cloneJson(p.state) : {}
+          }))
+      : base.placements;
+
+    return {
+      timeOfDay: rawRoom.timeOfDay === "night" ? "night" : "day",
+      fairyLights: typeof rawRoom.fairyLights === "boolean" ? rawRoom.fairyLights : base.fairyLights,
+      placements: placements
+    };
+  }
+
+  function normalizeWorldState(rawWorld) {
+    const def = createDefaultWorldState();
+    if (!rawWorld || typeof rawWorld !== "object") return def;
+
+    const unlockedRooms = Array.isArray(rawWorld.unlockedRooms)
+      ? rawWorld.unlockedRooms.filter((id) => typeof id === "string" && id.length > 0)
+      : def.unlockedRooms.slice();
+    if (unlockedRooms.indexOf("cozy-room") === -1) unlockedRooms.unshift("cozy-room");
+
+    const activeRoom =
+      typeof rawWorld.activeRoom === "string" && unlockedRooms.indexOf(rawWorld.activeRoom) !== -1
+        ? rawWorld.activeRoom
+        : "cozy-room";
+
+    const ownedItems = [];
+    const pushUnique = (list, val) => {
+      if (typeof val === "string" && val.length > 0 && list.indexOf(val) === -1) list.push(val);
+    };
+    WORLD_STARTER_ITEMS.forEach((id) => pushUnique(ownedItems, id));
+    if (Array.isArray(rawWorld.ownedItems)) {
+      rawWorld.ownedItems.forEach((id) => pushUnique(ownedItems, id));
+    }
+
+    const roomsSrc = rawWorld.rooms && typeof rawWorld.rooms === "object" ? rawWorld.rooms : {};
+    const rooms = {
+      "cozy-room": normalizeRoom(roomsSrc["cozy-room"], "cozy-room"),
+      "garden-cafe": normalizeRoom(roomsSrc["garden-cafe"], "garden-cafe")
+    };
+    Object.keys(roomsSrc).forEach((roomId) => {
+      if (!rooms[roomId]) {
+        rooms[roomId] = normalizeRoom(roomsSrc[roomId], roomId);
+      }
+    });
+
+    const claimedGiftIds = Array.isArray(rawWorld.claimedGiftIds)
+      ? rawWorld.claimedGiftIds.filter((id) => typeof id === "string")
+      : [];
+
+    const pendingGifts = Array.isArray(rawWorld.pendingGifts)
+      ? rawWorld.pendingGifts.filter(
+          (g) => g && typeof g.id === "string" && g.id.length > 0 && claimedGiftIds.indexOf(g.id) === -1
+        )
+      : [];
+
+    const claimedMilestones = Array.isArray(rawWorld.claimedMilestones)
+      ? rawWorld.claimedMilestones.filter((id) => typeof id === "string")
+      : [];
+
+    const artStyle =
+      typeof rawWorld.artStyle === "string" && VALID_WORLD_STYLES.indexOf(rawWorld.artStyle) !== -1
+        ? rawWorld.artStyle
+        : "soft3d";
+
+    return {
+      activeRoom: activeRoom,
+      artStyle: artStyle,
+      unlockedRooms: unlockedRooms,
+      ownedItems: ownedItems,
+      rooms: rooms,
+      pendingGifts: pendingGifts,
+      claimedGiftIds: claimedGiftIds,
+      claimedMilestones: claimedMilestones
+    };
+  }
 
   const OUTFITS = [
     { id: "classic", name: "Klassik-Lumi", desc: "Reagiert mit 3 Stimmungen!", price: 0, preview: "assets/img/mascot-happy.png" },
@@ -87,7 +297,8 @@
         roundSize: 10,
         theme: "light",
         viewMode: "path"
-      }
+      },
+      world: createDefaultWorldState()
     };
   }
 
@@ -140,6 +351,33 @@
     }
   }
 
+  function normalizeParsedState(parsed) {
+    const merged = Object.assign(createDefaultState(), parsed || {});
+    merged.daily = Object.assign(createDefaultState().daily, (parsed && parsed.daily) || {});
+    merged.settings = Object.assign(createDefaultState().settings, (parsed && parsed.settings) || {});
+    merged.bestScores = (parsed && parsed.bestScores) || {};
+    merged.taskStats = (parsed && parsed.taskStats) || {};
+    merged.badges = Array.isArray(parsed && parsed.badges) ? parsed.badges : [];
+
+    // Nahtlose Migration für bestehende v2-Stände ohne Münzen/Garderobe
+    if (!parsed || typeof parsed.coins !== "number") {
+      merged.coins = merged.stars || 0;
+    }
+    merged.unlockedOutfits = Array.isArray(parsed && parsed.unlockedOutfits) ? parsed.unlockedOutfits : ["classic"];
+    if (merged.unlockedOutfits.indexOf("classic") === -1) merged.unlockedOutfits.unshift("classic");
+    merged.equippedOutfit =
+      merged.unlockedOutfits.indexOf(parsed && parsed.equippedOutfit) !== -1 ? parsed.equippedOutfit : "classic";
+
+    merged.unlockedFrames = Array.isArray(parsed && parsed.unlockedFrames) ? parsed.unlockedFrames : ["classic"];
+    if (merged.unlockedFrames.indexOf("classic") === -1) merged.unlockedFrames.unshift("classic");
+    merged.equippedFrame =
+      merged.unlockedFrames.indexOf(parsed && parsed.equippedFrame) !== -1 ? parsed.equippedFrame : "classic";
+
+    merged.world = normalizeWorldState(parsed && parsed.world);
+    normalizeDaily(merged);
+    return merged;
+  }
+
   function loadState() {
     const ls = getLocalStorage();
     if (!ls) return createDefaultState();
@@ -148,29 +386,7 @@
       const rawV2 = ls.getItem(STORAGE_KEY);
       if (rawV2) {
         const parsed = JSON.parse(rawV2);
-        const merged = Object.assign(createDefaultState(), parsed);
-        merged.daily = Object.assign(createDefaultState().daily, parsed.daily || {});
-        merged.settings = Object.assign(createDefaultState().settings, parsed.settings || {});
-        merged.bestScores = parsed.bestScores || {};
-        merged.taskStats = parsed.taskStats || {};
-        merged.badges = Array.isArray(parsed.badges) ? parsed.badges : [];
-
-        // Nahtlose Migration für bestehende v2-Stände ohne Münzen/Garderobe
-        if (typeof parsed.coins !== "number") {
-          merged.coins = merged.stars || 0;
-        }
-        merged.unlockedOutfits = Array.isArray(parsed.unlockedOutfits) ? parsed.unlockedOutfits : ["classic"];
-        if (merged.unlockedOutfits.indexOf("classic") === -1) merged.unlockedOutfits.unshift("classic");
-        merged.equippedOutfit =
-          merged.unlockedOutfits.indexOf(parsed.equippedOutfit) !== -1 ? parsed.equippedOutfit : "classic";
-
-        merged.unlockedFrames = Array.isArray(parsed.unlockedFrames) ? parsed.unlockedFrames : ["classic"];
-        if (merged.unlockedFrames.indexOf("classic") === -1) merged.unlockedFrames.unshift("classic");
-        merged.equippedFrame =
-          merged.unlockedFrames.indexOf(parsed.equippedFrame) !== -1 ? parsed.equippedFrame : "classic";
-
-        normalizeDaily(merged);
-        return merged;
+        return normalizeParsedState(parsed);
       }
 
       const rawV1 = ls.getItem(LEGACY_STORAGE_KEY);
@@ -224,8 +440,63 @@
       if (context.dailyGoalJustReached) unlockBadge("daily-goal", newlyUnlocked);
       if (context.fashionFan) unlockBadge("fashion-fan", newlyUnlocked);
       if (context.cheatSheetOpened) unlockBadge("cheatsheet-reader", newlyUnlocked);
+      if (context.worldVisited) unlockBadge("world-visitor", newlyUnlocked);
+      if (context.worldDecorator) unlockBadge("world-decorator", newlyUnlocked);
     }
     return newlyUnlocked;
+  }
+
+  function ensureWorld() {
+    state.world = normalizeWorldState(state.world);
+    return state.world;
+  }
+
+  function pickNextGiftItem() {
+    const w = ensureWorld();
+    const pendingItems = w.pendingGifts.map((g) => g.itemId).filter(Boolean);
+    for (let i = 0; i < WORLD_GIFT_POOL.length; i++) {
+      const candidate = WORLD_GIFT_POOL[i];
+      if (w.ownedItems.indexOf(candidate) === -1 && pendingItems.indexOf(candidate) === -1) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  function createMilestoneGift(milestoneKey, customTitle) {
+    const w = ensureWorld();
+    if (w.claimedMilestones.indexOf(milestoneKey) !== -1) return null;
+    w.claimedMilestones.push(milestoneKey);
+
+    const nextItemId = pickNextGiftItem();
+    const giftId = "gift-" + milestoneKey;
+    if (w.claimedGiftIds.indexOf(giftId) !== -1 || w.pendingGifts.some((g) => g.id === giftId)) {
+      return null;
+    }
+
+    let gift;
+    if (nextItemId) {
+      const meta = WORLD_GIFT_LABELS[nextItemId] || {
+        title: customTitle || "Überraschungs-Paket!",
+        subtitle: "Tippe zum Auspacken!"
+      };
+      gift = {
+        id: giftId,
+        title: customTitle || meta.title,
+        subtitle: meta.subtitle,
+        itemId: nextItemId
+      };
+    } else {
+      gift = {
+        id: giftId,
+        title: customTitle || "Münz-Schatz!",
+        subtitle: "Du hast schon alle Geschenke – hier sind +10 🪙!",
+        bonusCoins: 10
+      };
+    }
+
+    w.pendingGifts.push(gift);
+    return cloneJson(gift);
   }
 
   LernHub.Storage = {
@@ -379,12 +650,21 @@
       }
       state.bestScores[moduleId] = existing;
 
+      const isPerfect = safeTotal > 0 && score === safeTotal;
+      let newlyGrantedGift = null;
+      if (isPerfect) {
+        newlyGrantedGift = createMilestoneGift("first-perfect", "Fehlerfrei-Paket!");
+      }
+      if (!newlyGrantedGift && state.roundsCompleted > 0 && state.roundsCompleted % 3 === 0) {
+        newlyGrantedGift = createMilestoneGift("rounds-" + state.roundsCompleted, "Fleiß-Überraschung!");
+      }
+
       const newlyUnlockedBadges = checkBadges({
-        perfectRound: safeTotal > 0 && score === safeTotal
+        perfectRound: isPerfect
       });
 
       saveState();
-      return { newlyUnlockedBadges: newlyUnlockedBadges };
+      return { newlyUnlockedBadges: newlyUnlockedBadges, newlyGrantedGift: newlyGrantedGift };
     },
 
     buyOrEquipOutfit(outfitId) {
@@ -524,6 +804,176 @@
 
     getUnlockedBadges() {
       return state.badges.slice();
+    },
+
+    WORLD_STARTER_ITEMS: WORLD_STARTER_ITEMS,
+    WORLD_GIFT_POOL: WORLD_GIFT_POOL,
+
+    createDefaultRoomPlacements(roomId) {
+      return createDefaultRoomPlacements(roomId);
+    },
+
+    getWorldState() {
+      return cloneJson(ensureWorld());
+    },
+
+    setWorldActiveRoom(roomId) {
+      const w = ensureWorld();
+      if (w.unlockedRooms.indexOf(roomId) === -1) return false;
+      w.activeRoom = roomId;
+      if (!w.rooms[roomId]) {
+        w.rooms[roomId] = normalizeRoom(null, roomId);
+      }
+      saveState();
+      return true;
+    },
+
+    setWorldArtStyle(styleId) {
+      if (VALID_WORLD_STYLES.indexOf(styleId) === -1) return false;
+      const w = ensureWorld();
+      w.artStyle = styleId;
+      saveState();
+      return true;
+    },
+
+    saveWorldRoom(roomId, roomData) {
+      const w = ensureWorld();
+      w.rooms[roomId] = normalizeRoom(roomData, roomId);
+      saveState();
+      return cloneJson(w.rooms[roomId]);
+    },
+
+    buyWorldItem(itemId, price) {
+      const w = ensureWorld();
+      if (!itemId || typeof itemId !== "string") return { ok: false, bought: false, newlyUnlockedBadges: [] };
+      if (w.ownedItems.indexOf(itemId) !== -1) {
+        return { ok: true, bought: false, newlyUnlockedBadges: [] };
+      }
+      const cost = typeof price === "number" && price >= 0 ? price : 0;
+      if ((state.coins || 0) < cost) {
+        return { ok: false, bought: false, newlyUnlockedBadges: [] };
+      }
+      state.coins -= cost;
+      w.ownedItems.push(itemId);
+      const newlyUnlockedBadges = checkBadges({ worldDecorator: true });
+      saveState();
+      return { ok: true, bought: true, coins: state.coins, newlyUnlockedBadges: newlyUnlockedBadges };
+    },
+
+    unlockWorldRoom(roomId, price) {
+      const w = ensureWorld();
+      if (!roomId || typeof roomId !== "string") return { ok: false, unlocked: false };
+      if (w.unlockedRooms.indexOf(roomId) !== -1) {
+        w.activeRoom = roomId;
+        saveState();
+        return { ok: true, unlocked: false, coins: state.coins };
+      }
+      const cost = typeof price === "number" && price >= 0 ? price : 0;
+      if ((state.coins || 0) < cost) {
+        return { ok: false, unlocked: false };
+      }
+      state.coins -= cost;
+      w.unlockedRooms.push(roomId);
+      w.activeRoom = roomId;
+      if (!w.rooms[roomId]) {
+        w.rooms[roomId] = normalizeRoom(null, roomId);
+      }
+      saveState();
+      return { ok: true, unlocked: true, coins: state.coins };
+    },
+
+    grantWorldGift(giftObj) {
+      const w = ensureWorld();
+      if (!giftObj || typeof giftObj !== "object" || !giftObj.id) return false;
+      if (w.claimedGiftIds.indexOf(giftObj.id) !== -1) return false;
+      if (w.pendingGifts.some((g) => g.id === giftObj.id)) return false;
+      w.pendingGifts.push({
+        id: String(giftObj.id),
+        title: giftObj.title || "Überraschungs-Paket",
+        subtitle: giftObj.subtitle || "Tippe zum Auspacken!",
+        itemId: giftObj.itemId || null,
+        bonusCoins: typeof giftObj.bonusCoins === "number" && giftObj.bonusCoins > 0 ? giftObj.bonusCoins : 0
+      });
+      saveState();
+      return true;
+    },
+
+    claimWorldGift(giftId) {
+      const w = ensureWorld();
+      const idx = w.pendingGifts.findIndex((g) => g.id === giftId);
+      if (idx === -1) return { ok: false, gift: null };
+      const gift = w.pendingGifts.splice(idx, 1)[0];
+      if (w.claimedGiftIds.indexOf(giftId) === -1) {
+        w.claimedGiftIds.push(giftId);
+      }
+      let addedItemId = null;
+      let addedCoins = 0;
+      if (gift.itemId) {
+        if (w.ownedItems.indexOf(gift.itemId) === -1) {
+          w.ownedItems.push(gift.itemId);
+          addedItemId = gift.itemId;
+        } else {
+          // Falls Item schon vorher gekauft wurde, freundlichen Münzbonus schenken
+          addedCoins = 10;
+          state.coins = (state.coins || 0) + addedCoins;
+        }
+      } else if (typeof gift.bonusCoins === "number" && gift.bonusCoins > 0) {
+        addedCoins = gift.bonusCoins;
+        state.coins = (state.coins || 0) + addedCoins;
+      }
+      saveState();
+      return { ok: true, gift: cloneJson(gift), addedItemId: addedItemId, addedCoins: addedCoins, coins: state.coins };
+    },
+
+    recordWorldVisited() {
+      const newlyUnlockedBadges = checkBadges({ worldVisited: true });
+      saveState();
+      return { newlyUnlockedBadges: newlyUnlockedBadges };
+    },
+
+    exportBackupJson() {
+      normalizeDaily(state);
+      ensureWorld();
+      return JSON.stringify(
+        {
+          app: "lern-hub",
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          data: state
+        },
+        null,
+        2
+      );
+    },
+
+    importBackupJson(jsonStr) {
+      if (typeof jsonStr !== "string" || jsonStr.trim().length === 0) {
+        return { ok: false, error: "Die Backup-Datei ist leer." };
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(jsonStr);
+      } catch (e) {
+        return { ok: false, error: "Die Datei enthält kein gültiges JSON." };
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { ok: false, error: "Unbekanntes Backup-Format." };
+      }
+
+      let candidate = null;
+      if (parsed.app === "lern-hub" && parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+        candidate = parsed.data;
+      } else if (parsed.version === 2 || typeof parsed.stars === "number") {
+        candidate = parsed;
+      }
+
+      if (!candidate) {
+        return { ok: false, error: "Diese Datei ist kein Lern-Hub-Backup." };
+      }
+
+      state = normalizeParsedState(candidate);
+      saveRawState(state);
+      return { ok: true, state: cloneJson(state) };
     },
 
     resetAll() {

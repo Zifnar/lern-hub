@@ -68,6 +68,38 @@
         playTone(ctx, 783.99, 0, 0.12, "sine", 0.12);
         playTone(ctx, 987.77, 0.09, 0.12, "sine", 0.12);
         playTone(ctx, 1174.66, 0.18, 0.28, "sine", 0.14);
+      } else if (type === "pop") {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.065);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      } else if (type === "munch") {
+        playTone(ctx, 240, 0, 0.075, "triangle", 0.11);
+        playTone(ctx, 310, 0.09, 0.08, "triangle", 0.1);
+      } else if (type === "sparkle") {
+        playTone(ctx, 880, 0, 0.1, "sine", 0.08);
+        playTone(ctx, 1174.66, 0.07, 0.11, "sine", 0.09);
+        playTone(ctx, 1567.98, 0.14, 0.12, "sine", 0.09);
+        playTone(ctx, 2093, 0.21, 0.22, "sine", 0.1);
+      } else if (type === "switch") {
+        playTone(ctx, 680, 0, 0.03, "sine", 0.08);
+      } else if (type === "music") {
+        playTone(ctx, 523.25, 0, 0.15, "triangle", 0.09);
+        playTone(ctx, 659.25, 0.11, 0.15, "triangle", 0.09);
+        playTone(ctx, 783.99, 0.22, 0.16, "triangle", 0.09);
+        playTone(ctx, 1046.5, 0.33, 0.26, "triangle", 0.1);
+      } else if (type === "purr") {
+        playTone(ctx, 220, 0, 0.12, "sine", 0.09);
+        playTone(ctx, 260, 0.11, 0.18, "sine", 0.08);
       }
     } catch (e) {
       // Audio-Fehler still ignorieren

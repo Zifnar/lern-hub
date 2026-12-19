@@ -24,10 +24,15 @@
     let activeGrade = "all";
     let activeWardrobeTab = "outfits";
     let activeEngineHandle = null;
+    let activeWorldHandle = null;
     let activeModule = null;
 
+    const mainContainer = document.querySelector("main.container");
     const viewDashboard = document.getElementById("view-dashboard");
     const viewGame = document.getElementById("view-game");
+    const viewWorld = document.getElementById("view-world");
+    const worldRoot = document.getElementById("world-root");
+    const worldGiftDotEl = document.getElementById("world-gift-dot");
     const moduleContainer = document.getElementById("module-container");
     const subjectTabsEl = document.getElementById("subject-tabs");
     const gradeFilterEl = document.getElementById("grade-filter");
@@ -86,6 +91,14 @@
       activeEngineHandle = null;
     }
 
+    function cleanupWorld() {
+      if (activeWorldHandle && typeof activeWorldHandle.destroy === "function") {
+        activeWorldHandle.destroy();
+      }
+      activeWorldHandle = null;
+      if (mainContainer) mainContainer.classList.remove("container-world");
+    }
+
     function applyTheme(theme) {
       const isDark = theme === "dark";
       if (isDark) {
@@ -126,6 +139,12 @@
       currentStreakEl.textContent = st.streak;
       totalCoinsEl.textContent = Storage.getCoins();
       badgesCountEl.textContent = `${unlocked.length}/${Storage.BADGES.length}`;
+      if (worldGiftDotEl && typeof Storage.getWorldState === "function") {
+        const w = Storage.getWorldState();
+        const giftCount = (w.pendingGifts && w.pendingGifts.length) || 0;
+        worldGiftDotEl.textContent = String(giftCount);
+        worldGiftDotEl.classList.toggle("hidden", giftCount === 0);
+      }
       soundBtn.textContent = settings.sound !== false ? "🔊" : "🔇";
       soundBtn.title = settings.sound !== false ? "Ton ausschalten" : "Ton einschalten";
       applyTheme(settings.theme || "light");
@@ -546,10 +565,36 @@
 
     function showDashboard() {
       cleanupActiveEngine();
+      cleanupWorld();
       activeModule = null;
       viewGame.classList.remove("active");
+      if (viewWorld) viewWorld.classList.remove("active");
       viewDashboard.classList.add("active");
       renderDashboard();
+    }
+
+    function showWorld() {
+      if (!viewWorld || !worldRoot || !LernHub.WorldEngine) return;
+      cleanupActiveEngine();
+      cleanupWorld();
+      activeModule = null;
+
+      viewDashboard.classList.remove("active");
+      viewGame.classList.remove("active");
+      viewWorld.classList.add("active");
+      if (mainContainer) mainContainer.classList.add("container-world");
+
+      if (typeof Storage.recordWorldVisited === "function") {
+        const visitRes = Storage.recordWorldVisited();
+        updateHeaderStats();
+        notifyRewards(visitRes.newlyUnlockedBadges, false);
+      }
+
+      activeWorldHandle = LernHub.WorldEngine.mount(worldRoot, {
+        onExit: showDashboard,
+        onStateChange: updateHeaderStats,
+        onNotifyRewards: notifyRewards
+      });
     }
 
     function startModule(moduleId, mode) {
@@ -563,6 +608,7 @@
       }
 
       cleanupActiveEngine();
+      cleanupWorld();
       activeModule = mod;
 
       const subjMeta = LernHub.getSubjectMeta(mod.subjectId);
@@ -579,6 +625,7 @@
       }
 
       viewDashboard.classList.remove("active");
+      if (viewWorld) viewWorld.classList.remove("active");
       viewGame.classList.add("active");
 
       const stage = document.getElementById("game-stage");
@@ -607,6 +654,9 @@
           const res = Storage.recordModuleComplete(id, score, total);
           updateHeaderStats();
           notifyRewards(res.newlyUnlockedBadges, false);
+          if (res.newlyGrantedGift) {
+            Feedback.showToast("🎁", "Neues Überraschungs-Paket!", "In Lumis Welt wartet ein Paket auf dich.");
+          }
         },
         onExit: showDashboard
       });
@@ -726,6 +776,9 @@
               updateHeaderStats();
               notifyRewards(res.newlyUnlockedBadges, false);
               renderWardrobeContents();
+              if (activeWorldHandle && typeof activeWorldHandle.refresh === "function") {
+                activeWorldHandle.refresh();
+              }
               if (viewDashboard.classList.contains("active")) renderDashboard();
             }
           });
@@ -776,6 +829,9 @@
               updateHeaderStats();
               notifyRewards(res.newlyUnlockedBadges, false);
               renderWardrobeContents();
+              if (activeWorldHandle && typeof activeWorldHandle.refresh === "function") {
+                activeWorldHandle.refresh();
+              }
               if (viewDashboard.classList.contains("active")) renderDashboard();
             }
           });
@@ -868,6 +924,22 @@
       openWardrobeModal();
     });
 
+    const openWorldBtn = document.getElementById("btn-open-world");
+    if (openWorldBtn) {
+      openWorldBtn.addEventListener("click", () => {
+        Feedback.play("tap");
+        showWorld();
+      });
+    }
+
+    const heroWorldBtn = document.getElementById("btn-hero-world");
+    if (heroWorldBtn) {
+      heroWorldBtn.addEventListener("click", () => {
+        Feedback.play("tap");
+        showWorld();
+      });
+    }
+
     document.getElementById("btn-hero-wardrobe").addEventListener("click", () => {
       Feedback.play("tap");
       openWardrobeModal();
@@ -942,6 +1014,74 @@
         Feedback.showToast("🗑️", "Fortschritt zurückgesetzt", "Viel Spaß beim neuen Start!");
       }
     });
+
+    const exportBackupBtn = document.getElementById("btn-export-backup");
+    const importBackupBtn = document.getElementById("btn-import-backup");
+    const importBackupInput = document.getElementById("input-import-backup");
+
+    if (exportBackupBtn) {
+      exportBackupBtn.addEventListener("click", () => {
+        try {
+          const json = Storage.exportBackupJson();
+          const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const d = new Date();
+          const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `lernhub-backup-${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          Feedback.play("sparkle");
+          Feedback.showToast("💾", "Backup gespeichert!", `Datei: lernhub-backup-${stamp}.json`);
+        } catch (err) {
+          Feedback.play("wrong");
+          Feedback.showToast("⚠️", "Speichern fehlgeschlagen", "Bitte versuche es erneut.");
+        }
+      });
+    }
+
+    if (importBackupBtn && importBackupInput) {
+      importBackupBtn.addEventListener("click", () => {
+        importBackupInput.value = "";
+        importBackupInput.click();
+      });
+
+      importBackupInput.addEventListener("change", () => {
+        const file = importBackupInput.files && importBackupInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const okConfirm = global.confirm(
+            "Möchtest du deinen aktuellen Spielstand durch dieses Backup ersetzen?"
+          );
+          if (!okConfirm) return;
+          const res = Storage.importBackupJson(String(reader.result || ""));
+          if (!res.ok) {
+            Feedback.play("wrong");
+            Feedback.showToast("⚠️", "Backup nicht geladen", res.error || "Ungültige Datei.");
+            return;
+          }
+          Feedback.play("badge");
+          updateHeaderStats();
+          if (activeWorldHandle && typeof activeWorldHandle.refresh === "function") {
+            activeWorldHandle.refresh();
+          }
+          if (viewDashboard.classList.contains("active")) {
+            renderDashboard();
+          }
+          closeBadgesModal();
+          Feedback.showToast("✅", "Backup geladen!", "Dein Spielstand & Lumis Welt sind wieder da.");
+        };
+        reader.onerror = () => {
+          Feedback.play("wrong");
+          Feedback.showToast("⚠️", "Lesefehler", "Die Datei konnte nicht gelesen werden.");
+        };
+        reader.readAsText(file, "utf-8");
+      });
+    }
 
     gradeFilterEl.addEventListener("change", () => {
       activeGrade = gradeFilterEl.value;
