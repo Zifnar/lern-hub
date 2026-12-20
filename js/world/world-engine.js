@@ -102,7 +102,7 @@
     let roomId = world.activeRoom || "cozy-room";
     let roomData = world.rooms[roomId] || {
       timeOfDay: "day",
-      fairyLights: roomId === "garden-cafe",
+      fairyLights: roomId !== "cozy-room",
       placements: Storage.createDefaultRoomPlacements(roomId)
     };
 
@@ -297,7 +297,7 @@
       }
       roomData = world.rooms[roomId] || {
         timeOfDay: "day",
-        fairyLights: roomId === "garden-cafe",
+        fairyLights: roomId !== "cozy-room",
         placements: Storage.createDefaultRoomPlacements(roomId)
       };
       enforceRoomGrounding();
@@ -485,6 +485,8 @@
       if (!bgLayer) return;
 
       bgLayer.innerHTML = Catalog.renderRoomBackgroundSvg(roomId, roomData);
+      const roomMeta = Catalog.getRoom(roomId) || {};
+      const isOutdoor = Boolean(roomMeta.isOutdoor);
       const isNight = roomData.timeOfDay === "night";
       const lightsOn = roomData.fairyLights !== false;
       const hasLampOn = roomData.placements.some((p) => {
@@ -493,16 +495,18 @@
       });
 
       if (nightGlow) {
-        const usePhotoNight = roomId === "cozy-room" || roomId === "garden-cafe";
+        const usePhotoNight = true;
         nightGlow.classList.toggle("is-night", isNight && !usePhotoNight);
         nightGlow.classList.toggle("has-warm-light", isNight && !usePhotoNight && (hasLampOn || roomData.fairyLights));
       }
 
       if (gardenControls) {
-        if (roomId === "garden-cafe") {
+        if (isOutdoor) {
+          const onLbl = roomMeta.lightsLabelOn || "✨ Lichter an";
+          const offLbl = roomMeta.lightsLabelOff || "💡 Lichter aus";
           gardenControls.innerHTML = `
-            <button type="button" class="lw-garden-lights-btn ${lightsOn ? "is-on" : ""}" data-room-action="toggle-lights" title="Lichterkette umschalten">
-              ${lightsOn ? "✨ Lichterkette an" : "💡 Lichterkette aus"}
+            <button type="button" class="lw-garden-lights-btn ${lightsOn ? "is-on" : ""}" data-room-action="toggle-lights" title="Lichter umschalten">
+              ${lightsOn ? onLbl : offLbl}
             </button>
             <button type="button" class="lw-garden-sky-btn" data-room-action="toggle-time" title="Tippen für Tag / Nacht">
               ${isNight ? "🌙 Nacht" : "☀️ Tag"}
@@ -520,25 +524,20 @@
           e.stopPropagation();
           const stage = rootEl.querySelector("#lw-stage");
           const stageW = (stage && stage.clientWidth) || 0;
-          const fxX =
-            roomId === "garden-cafe"
-              ? stageW > 0
-                ? ((panPx + stageW * 0.5) / stageW) * 100
-                : 50
-              : (Number(timeTrigger.dataset.panelIndex) || 0) * 100 + 50;
+          const fxX = isOutdoor
+            ? stageW > 0
+              ? ((panPx + stageW * 0.5) / stageW) * 100
+              : 50
+            : (Number(timeTrigger.dataset.panelIndex) || 0) * 100 + 50;
           roomData.timeOfDay = roomData.timeOfDay === "night" ? "day" : "night";
           Feedback.play("switch");
           persistRoom();
           renderBackground();
-          spawnFx(fxX, roomId === "garden-cafe" ? 18 : 26, roomData.timeOfDay === "night" ? ["🌙", "✨"] : ["☀️", "✨"]);
+          spawnFx(fxX, isOutdoor ? 18 : 26, roomData.timeOfDay === "night" ? ["🌙", "✨"] : ["☀️", "✨"]);
           setTip(
             roomData.timeOfDay === "night"
-              ? roomId === "garden-cafe"
-                ? "Sternennacht im Garten – mach die Lichterkette an!"
-                : "Gute Nacht im Haus! Schalte die Lampen ein."
-              : roomId === "garden-cafe"
-                ? "Sonniger Tag im Sternen-Garten!"
-                : "Guten Morgen im sonnigen Haus!"
+              ? roomMeta.nightTip || "Gute Nacht im Haus! Schalte die Lampen ein."
+              : roomMeta.dayTip || "Guten Morgen im sonnigen Haus!"
           );
         });
       }

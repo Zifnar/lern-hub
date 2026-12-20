@@ -94,6 +94,33 @@
         { uid: "gc-can-1", itemId: "prop-watering-can", x: 76, y: 84, flipped: false, state: {} }
       ];
     }
+    if (roomId === "beach-bay") {
+      return [
+        { uid: "bb-rug-1", itemId: "furn-rug", x: 48, y: 88, flipped: false, state: {} },
+        { uid: "bb-lumi-1", itemId: "char-lumi", x: 42, y: 86, flipped: false, state: { pose: "idle", hatId: null, heldItemId: null } },
+        { uid: "bb-glasses-1", itemId: "acc-glasses-star", x: 58, y: 88, flipped: false, state: {} },
+        { uid: "bb-radio-1", itemId: "prop-radio", x: 28, y: 84, flipped: false, state: { on: false } },
+        { uid: "bb-cupcake-1", itemId: "prop-cupcake", x: 142, y: 84, flipped: false, state: {} }
+      ];
+    }
+    if (roomId === "magic-forest") {
+      return [
+        { uid: "mf-table-1", itemId: "furn-table", x: 56, y: 82, flipped: false, state: {} },
+        { uid: "mf-lumi-1", itemId: "char-lumi", x: 36, y: 86, flipped: false, state: { pose: "idle", hatId: null, heldItemId: null } },
+        { uid: "mf-mochi-1", itemId: "pet-mochi", x: 74, y: 88, flipped: false, state: { pose: "idle", hatId: null } },
+        { uid: "mf-lamp-1", itemId: "furn-lamp", x: 18, y: 80, flipped: false, state: { on: true } },
+        { uid: "mf-book-1", itemId: "prop-book", x: 56, y: 71, flipped: false, state: { onSurfaceUid: "mf-table-1" } }
+      ];
+    }
+    if (roomId === "winter-land") {
+      return [
+        { uid: "wl-rug-1", itemId: "furn-rug", x: 50, y: 87, flipped: false, state: {} },
+        { uid: "wl-lumi-1", itemId: "char-lumi", x: 38, y: 86, flipped: false, state: { pose: "idle", hatId: null, heldItemId: null } },
+        { uid: "wl-mochi-1", itemId: "pet-mochi", x: 64, y: 88, flipped: false, state: { pose: "idle", hatId: null } },
+        { uid: "wl-lamp-1", itemId: "furn-lamp", x: 16, y: 80, flipped: false, state: { on: true } },
+        { uid: "wl-plushie-1", itemId: "prop-plushie", x: 146, y: 86, flipped: false, state: {} }
+      ];
+    }
     return [
       { uid: "cr-rug-1", itemId: "furn-rug", x: 50, y: 88, flipped: false, state: {} },
       { uid: "cr-bed-1", itemId: "furn-bed", x: 20, y: 80, flipped: false, state: {} },
@@ -146,7 +173,7 @@
   function normalizeRoom(rawRoom, fallbackRoomId) {
     const base = {
       timeOfDay: "day",
-      fairyLights: fallbackRoomId === "garden-cafe",
+      fairyLights: fallbackRoomId !== "cozy-room",
       placements: createDefaultRoomPlacements(fallbackRoomId)
     };
     if (!rawRoom || typeof rawRoom !== "object") return base;

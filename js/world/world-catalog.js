@@ -200,10 +200,17 @@
     },
     {
       id: "garden-cafe",
-      name: "Sternen-Garten",
+      name: "Garten",
       icon: "🌿",
       price: 65,
       panels: 2,
+      isOutdoor: true,
+      bgDay: "assets/img/world/room-garden-day.jpg",
+      bgNight: "assets/img/world/room-garden-night.jpg",
+      lightsLabelOn: "✨ Lichterkette an",
+      lightsLabelOff: "💡 Lichterkette aus",
+      dayTip: "Sonniger Tag im Sternen-Garten!",
+      nightTip: "Sternennacht im Garten – mach die Lichterkette an!",
       zones: [
         { id: "veranda", label: "Veranda", icon: "🌿", panelIndex: 0 },
         { id: "meadow", label: "Blumenwiese", icon: "🌸", panelIndex: 1 }
@@ -213,6 +220,75 @@
       rugMinY: 81,
       rugMaxY: 93,
       desc: "Eine weite sonnige Veranda mit Blumenwiese, Terrasse und Lichterkette – nach links & rechts scrollbar!"
+    },
+    {
+      id: "beach-bay",
+      name: "Strand",
+      icon: "🏖️",
+      price: 75,
+      panels: 2,
+      isOutdoor: true,
+      bgDay: "assets/img/world/room-beach-day.jpg",
+      bgNight: "assets/img/world/room-beach-night.jpg",
+      lightsLabelOn: "✨ Strandlicht an",
+      lightsLabelOff: "💡 Strandlicht aus",
+      dayTip: "Urlaubszeit am Sonnen-Strand!",
+      nightTip: "Sternennacht am Meer – der Leuchtturm leuchtet!",
+      zones: [
+        { id: "sand", label: "Sandstrand", icon: "🏖️", panelIndex: 0 },
+        { id: "cove", label: "Muschel-Bucht", icon: "🐚", panelIndex: 1 }
+      ],
+      floorMinY: 72,
+      floorMaxY: 96,
+      rugMinY: 80,
+      rugMaxY: 93,
+      desc: "Weiter heller Sandstrand mit Palmen, türkisem Meer & Leuchtturm!"
+    },
+    {
+      id: "magic-forest",
+      name: "Zauber-Wald",
+      icon: "🌳",
+      price: 85,
+      panels: 2,
+      isOutdoor: true,
+      bgDay: "assets/img/world/room-forest-day.jpg",
+      bgNight: "assets/img/world/room-forest-night.jpg",
+      lightsLabelOn: "🏮 Lampions an",
+      lightsLabelOff: "💡 Lampions aus",
+      dayTip: "Willkommen im sonnigen Zauber-Wald!",
+      nightTip: "Magische Nacht – Lampions & Glühwürmchen funkeln!",
+      zones: [
+        { id: "treehouse", label: "Baumhaus", icon: "🌳", panelIndex: 0 },
+        { id: "clearing", label: "Pilz-Lichtung", icon: "🍄", panelIndex: 1 }
+      ],
+      floorMinY: 73,
+      floorMaxY: 96,
+      rugMinY: 81,
+      rugMaxY: 93,
+      desc: "Holz-Baumhausterrasse mit Feentür, Riesen-Pilzen & Lampions!"
+    },
+    {
+      id: "winter-land",
+      name: "Winterland",
+      icon: "❄️",
+      price: 95,
+      panels: 2,
+      isOutdoor: true,
+      bgDay: "assets/img/world/room-winter-day.jpg",
+      bgNight: "assets/img/world/room-winter-night.jpg",
+      lightsLabelOn: "✨ Lichter an",
+      lightsLabelOff: "💡 Lichter aus",
+      dayTip: "Frischer Wintertag im Kuschel-Winterland!",
+      nightTip: "Polarlichter am Nachthimmel – wie zauberhaft!",
+      zones: [
+        { id: "snowwood", label: "Schneewald", icon: "❄️", panelIndex: 0 },
+        { id: "pond", label: "Eis-Teich", icon: "⛄", panelIndex: 1 }
+      ],
+      floorMinY: 73,
+      floorMaxY: 96,
+      rugMinY: 81,
+      rugMaxY: 93,
+      desc: "Gemütliche Winter-Veranda mit Schneewald, Eis-Teich & Polarlichtern!"
     }
   ];
 
@@ -1506,10 +1582,11 @@
     const lightsOn = st.fairyLights !== false;
     const pfx = "lw-bg-" + String(roomId || "room").replace(/[^a-zA-Z0-9_-]/g, "");
 
-    if (roomId === "garden-cafe") {
-      const gardenSrc = isNight ? "assets/img/world/room-garden-night.jpg" : "assets/img/world/room-garden-day.jpg";
+    const roomMeta = ROOM_MAP[roomId];
+    if (roomMeta && roomMeta.isOutdoor) {
+      const bgOutdoor = isNight ? roomMeta.bgNight : roomMeta.bgDay;
       return `<div class="lw-bg-photo-wrap lw-garden-wrap">
-        <img src="${gardenSrc}" alt="Sternen-Garten" class="lw-bg-photo" draggable="false" />
+        <img src="${bgOutdoor}" alt="${roomMeta.name}" class="lw-bg-photo" draggable="false" />
         <div class="lw-fairy-glow ${lightsOn ? "is-on" : ""}"></div>
       </div>`;
     }
