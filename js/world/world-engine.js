@@ -1803,13 +1803,37 @@
       if (modal) modal.classList.add("hidden");
     }
 
+    function syncStageFit() {
+      const wrap = rootEl.querySelector(".lw-stage-wrap");
+      const stage = rootEl.querySelector("#lw-stage");
+      const dock = rootEl.querySelector("#lw-dock");
+      if (!wrap || !stage) return;
+
+      const panels = getRoomPanels();
+      const oldW = stage.clientWidth;
+      const panRatio = panels > 1 && oldW > 0 ? panPx / oldW : 0;
+
+      const vh = (global.visualViewport && global.visualViewport.height) || global.innerHeight || 0;
+      if (vh <= 0) return;
+      const wrapTop = wrap.getBoundingClientRect().top + (global.scrollY || global.pageYOffset || 0);
+      const dockH = dock ? dock.getBoundingClientRect().height : 120;
+      const maxH = Math.max(220, Math.min(610, Math.floor(vh - wrapTop - dockH - 22)));
+      wrap.style.setProperty("--lw-stage-max-h", `${maxH}px`);
+
+      if (panels > 1) {
+        const newW = stage.clientWidth;
+        applyPan(panRatio * newW, true);
+      }
+    }
+
     function renderAll() {
       renderRoomTabs();
       renderBackground();
       renderPanControls();
-      applyPan(panPx, true);
       renderItems();
       renderDock();
+      syncStageFit();
+      applyPan(panPx, true);
       notifyCoinsAndHeader();
     }
 
@@ -1949,11 +1973,13 @@
 
     function onWindowResize() {
       if (destroyed) return;
-      if (getRoomPanels() > 1) {
-        applyPan(panPx, true);
-      }
+      syncStageFit();
     }
     global.addEventListener("resize", onWindowResize);
+    global.addEventListener("orientationchange", onWindowResize);
+    if (global.visualViewport && typeof global.visualViewport.addEventListener === "function") {
+      global.visualViewport.addEventListener("resize", onWindowResize);
+    }
 
     // Dezente Zzz-Bläschen für schlafende Figuren/Tiere
     zzzTimer = setInterval(() => {
@@ -1993,6 +2019,11 @@
     buildShell();
     bindShellEvents();
     renderAll();
+    if (typeof global.requestAnimationFrame === "function") {
+      global.requestAnimationFrame(() => {
+        if (!destroyed) syncStageFit();
+      });
+    }
 
     return {
       refresh() {
@@ -2004,6 +2035,10 @@
         stopMusic();
         stopAutoScroll();
         global.removeEventListener("resize", onWindowResize);
+        global.removeEventListener("orientationchange", onWindowResize);
+        if (global.visualViewport && typeof global.visualViewport.removeEventListener === "function") {
+          global.visualViewport.removeEventListener("resize", onWindowResize);
+        }
         if (zzzTimer) {
           clearInterval(zzzTimer);
           zzzTimer = null;

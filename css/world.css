@@ -3,7 +3,7 @@
 .container-world {
   max-width: 1180px !important;
   padding-top: 0.6rem !important;
-  padding-bottom: 0.8rem !important;
+  padding-bottom: max(0.8rem, env(safe-area-inset-bottom)) !important;
 }
 
 .view-world {
@@ -214,18 +214,25 @@
   text-overflow: ellipsis;
 }
 
-/* Interactive 16:10 Stage */
+/* Interactive 16:10 Stage (intrinsic padding-box avoids iPadOS Safari aspect-ratio clipping) */
 .lw-stage-wrap {
+  --lw-stage-max-h: clamp(240px, calc(100vh - 310px), 610px);
   width: 100%;
-  max-width: 980px;
+  max-width: min(980px, calc(var(--lw-stage-max-h) * 1.6));
   margin: 0 auto;
+}
+
+@supports (height: 1dvh) {
+  .lw-stage-wrap {
+    --lw-stage-max-h: clamp(240px, calc(100dvh - 310px), 610px);
+  }
 }
 
 .lw-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  max-height: min(62vh, 610px);
+  height: 0;
+  padding-bottom: 62.5%;
   margin: 0 auto;
   border-radius: 26px;
   overflow: hidden;
@@ -239,7 +246,10 @@
 }
 
 .lw-world-canvas {
-  position: relative;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: calc(100% * var(--lw-panels, 1));
   height: 100%;
   z-index: 1;
@@ -1478,6 +1488,114 @@
   background: rgba(245, 158, 11, 0.2);
   border-color: rgba(251, 191, 36, 0.5);
   color: #fde68a;
+}
+
+/* iPad & Compact-Height Screens */
+@media (max-height: 860px) {
+  body.is-world-active .topbar {
+    position: static;
+  }
+  body.is-world-active .topbar-inner {
+    padding: 0.35rem 1rem;
+  }
+  body.is-world-active .brand-avatar-wrap {
+    width: 32px;
+    height: 32px;
+  }
+  body.is-world-active .brand-btn {
+    font-size: 1.05rem;
+  }
+  body.is-world-active .container-world {
+    padding-top: 0.35rem !important;
+    padding-bottom: max(0.45rem, env(safe-area-inset-bottom)) !important;
+  }
+  .lw-shell {
+    gap: 0.38rem;
+  }
+  .lw-topbar {
+    padding: 0.36rem 0.6rem;
+    border-radius: 14px;
+  }
+  .lw-room-tab {
+    padding: 0.34rem 0.7rem;
+    font-size: 0.82rem;
+  }
+  .lw-tip-bar {
+    font-size: 0.78rem;
+    padding: 0.18rem 0.6rem;
+  }
+  .lw-stage-wrap {
+    --lw-stage-max-h: clamp(230px, calc(100vh - 265px), 610px);
+  }
+  .lw-stage {
+    border-radius: 20px;
+    border-width: 3px;
+  }
+  .lw-dock {
+    padding: 0.4rem 0.55rem 0.45rem;
+    border-radius: 16px;
+  }
+  .lw-dock-tabs {
+    padding-bottom: 0.32rem;
+  }
+  .lw-dock-tab {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.78rem;
+  }
+  .lw-dock-card {
+    flex: 0 0 76px;
+    padding: 0.32rem 0.25rem;
+    border-radius: 13px;
+  }
+  .lw-dock-thumb {
+    width: 46px;
+    height: 42px;
+  }
+  .lw-dock-thumb .lw-img-sprite img {
+    max-width: 44px;
+    max-height: 40px;
+  }
+  .lw-dock-name {
+    font-size: 0.68rem;
+  }
+}
+
+@supports (height: 1dvh) {
+  @media (max-height: 860px) {
+    .lw-stage-wrap {
+      --lw-stage-max-h: clamp(230px, calc(100dvh - 265px), 610px);
+    }
+  }
+}
+
+@media (min-width: 721px) and (max-height: 860px) {
+  .lw-topbar {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+  .lw-topbar > #lw-btn-exit,
+  .lw-topbar-actions {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+  .lw-room-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lw-room-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .lw-room-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .lw-gift-label {
+    display: none;
+  }
 }
 
 /* Mobile / Portrait Compactness */

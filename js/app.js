@@ -97,6 +97,7 @@
       }
       activeWorldHandle = null;
       if (mainContainer) mainContainer.classList.remove("container-world");
+      document.body.classList.remove("is-world-active");
     }
 
     function applyTheme(theme) {
@@ -602,6 +603,8 @@
       viewGame.classList.remove("active");
       viewWorld.classList.add("active");
       if (mainContainer) mainContainer.classList.add("container-world");
+      document.body.classList.add("is-world-active");
+      window.scrollTo(0, 0);
 
       if (typeof Storage.recordWorldVisited === "function") {
         const visitRes = Storage.recordWorldVisited();
