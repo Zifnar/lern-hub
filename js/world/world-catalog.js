@@ -905,6 +905,39 @@
       }
     },
     {
+      id: "char-drago",
+      name: "Drache Fips",
+      category: "characters",
+      price: 46,
+      width: 14.8,
+      layer: "actor",
+      imgSrc: "assets/img/world/char-drago.png",
+      tags: ["character", "hold-owner", "wear-owner", "outfit-owner"],
+      anchors: {
+        hat: { x: 45, y: 12.5, w: 40 },
+        eyes: { x: 42, y: 28, w: 60 },
+        neck: { x: 39, y: 50.5, w: 39 },
+        cape: { x: 43, y: 47, w: 96 },
+        hand: { x: 13, y: 61, w: 34 }
+      },
+      outfitSprites: {
+        "outfit-lumi-pajama": "assets/img/world/char-drago-pajama.png",
+        "outfit-lumi-wizard": "assets/img/world/char-drago-wizard.png",
+        "outfit-lumi-raincoat": "assets/img/world/char-drago-raincoat.png",
+        "outfit-lumi-dress": "assets/img/world/char-drago-dress.png"
+      },
+      desc: "Lustiger grüner Plüsch-Drache – immer für Quatsch & Abenteuer zu haben!",
+      renderSvg(state, context) {
+        const isThumb = Boolean(context && context.svgPrefix && /^(dk|sh)-/.test(context.svgPrefix));
+        return renderImageSprite("assets/img/world/char-drago.png", "Drache Fips", {
+          state: state,
+          isThumb: isThumb,
+          anchors: this.anchors,
+          outfitSprites: this.outfitSprites
+        });
+      }
+    },
+    {
       id: "pet-mochi",
       name: "Häschen Mochi",
       category: "characters",
