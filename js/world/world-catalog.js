@@ -773,6 +773,138 @@
       }
     },
     {
+      id: "char-pipo",
+      name: "Pinguin Pipo",
+      category: "characters",
+      price: 40,
+      width: 13.8,
+      layer: "actor",
+      imgSrc: "assets/img/world/char-pipo.png",
+      tags: ["character", "hold-owner", "wear-owner", "outfit-owner"],
+      anchors: {
+        hat: { x: 52, y: 10, w: 42 },
+        eyes: { x: 53, y: 34, w: 58 },
+        neck: { x: 52, y: 56, w: 40 },
+        cape: { x: 52, y: 45, w: 96 },
+        hand: { x: 11, y: 52, w: 36 }
+      },
+      outfitSprites: {
+        "outfit-lumi-pajama": "assets/img/world/char-pipo-pajama.png",
+        "outfit-lumi-wizard": "assets/img/world/char-pipo-wizard.png",
+        "outfit-lumi-raincoat": "assets/img/world/char-pipo-raincoat.png",
+        "outfit-lumi-dress": "assets/img/world/char-pipo-dress.png"
+      },
+      desc: "Kuscheliger Eisblau-Pinguin – liebt das Winterland & den Strand!",
+      renderSvg(state, context) {
+        const isThumb = Boolean(context && context.svgPrefix && /^(dk|sh)-/.test(context.svgPrefix));
+        return renderImageSprite("assets/img/world/char-pipo.png", "Pinguin Pipo", {
+          state: state,
+          isThumb: isThumb,
+          anchors: this.anchors,
+          outfitSprites: this.outfitSprites
+        });
+      }
+    },
+    {
+      id: "char-stella",
+      name: "Einhorn Stella",
+      category: "characters",
+      price: 48,
+      width: 14.4,
+      layer: "actor",
+      imgSrc: "assets/img/world/char-stella.png",
+      tags: ["character", "hold-owner", "wear-owner", "outfit-owner"],
+      anchors: {
+        hat: { x: 48, y: 10, w: 40 },
+        eyes: { x: 45, y: 35, w: 56 },
+        neck: { x: 48, y: 56, w: 40 },
+        cape: { x: 49, y: 48, w: 94 },
+        hand: { x: 10, y: 46, w: 36 }
+      },
+      outfitSprites: {
+        "outfit-lumi-pajama": "assets/img/world/char-stella-pajama.png",
+        "outfit-lumi-wizard": "assets/img/world/char-stella-wizard.png",
+        "outfit-lumi-raincoat": "assets/img/world/char-stella-raincoat.png",
+        "outfit-lumi-dress": "assets/img/world/char-stella-dress.png"
+      },
+      desc: "Zauberhaftes Plüsch-Einhorn mit goldenem Horn & Pastell-Mähne!",
+      renderSvg(state, context) {
+        const isThumb = Boolean(context && context.svgPrefix && /^(dk|sh)-/.test(context.svgPrefix));
+        return renderImageSprite("assets/img/world/char-stella.png", "Einhorn Stella", {
+          state: state,
+          isThumb: isThumb,
+          anchors: this.anchors,
+          outfitSprites: this.outfitSprites
+        });
+      }
+    },
+    {
+      id: "char-mila",
+      name: "Rehkitz Mila",
+      category: "characters",
+      price: 44,
+      width: 14.2,
+      layer: "actor",
+      imgSrc: "assets/img/world/char-mila.png",
+      tags: ["character", "hold-owner", "wear-owner", "outfit-owner"],
+      anchors: {
+        hat: { x: 49, y: 11, w: 40 },
+        eyes: { x: 49, y: 38, w: 56 },
+        neck: { x: 49, y: 58, w: 38 },
+        cape: { x: 50, y: 48, w: 92 },
+        hand: { x: 13, y: 45, w: 34 }
+      },
+      outfitSprites: {
+        "outfit-lumi-pajama": "assets/img/world/char-mila-pajama.png",
+        "outfit-lumi-wizard": "assets/img/world/char-mila-wizard.png",
+        "outfit-lumi-raincoat": "assets/img/world/char-mila-raincoat.png",
+        "outfit-lumi-dress": "assets/img/world/char-mila-dress.png"
+      },
+      desc: "Sanfte Wald-Freundin – liebt den Zauber-Wald und alle Outfits!",
+      renderSvg(state, context) {
+        const isThumb = Boolean(context && context.svgPrefix && /^(dk|sh)-/.test(context.svgPrefix));
+        return renderImageSprite("assets/img/world/char-mila.png", "Rehkitz Mila", {
+          state: state,
+          isThumb: isThumb,
+          anchors: this.anchors,
+          outfitSprites: this.outfitSprites
+        });
+      }
+    },
+    {
+      id: "char-momo",
+      name: "Panda Momo",
+      category: "characters",
+      price: 42,
+      width: 14.4,
+      layer: "actor",
+      imgSrc: "assets/img/world/char-momo.png",
+      tags: ["character", "hold-owner", "wear-owner", "outfit-owner"],
+      anchors: {
+        hat: { x: 50, y: 10, w: 42 },
+        eyes: { x: 50, y: 36, w: 58 },
+        neck: { x: 52, y: 56, w: 40 },
+        cape: { x: 52, y: 48, w: 94 },
+        hand: { x: 9, y: 45, w: 36 }
+      },
+      outfitSprites: {
+        "outfit-lumi-pajama": "assets/img/world/char-momo-pajama.png",
+        "outfit-lumi-wizard": "assets/img/world/char-momo-wizard.png",
+        "outfit-lumi-raincoat": "assets/img/world/char-momo-raincoat.png",
+        "outfit-lumi-dress": "assets/img/world/char-momo-dress.png"
+      },
+      desc: "Gemütlicher Kuschel-Panda im Pfirsich-Pulli – bereit für Abenteuer!",
+      renderSvg(state, context) {
+        const isThumb = Boolean(context && context.svgPrefix && /^(dk|sh)-/.test(context.svgPrefix));
+        return renderImageSprite("assets/img/world/char-momo.png", "Panda Momo", {
+          state: state,
+          isThumb: isThumb,
+          anchors: this.anchors,
+          outfitSprites: this.outfitSprites
+        });
+      }
+    },
+    {
       id: "pet-mochi",
       name: "Häschen Mochi",
       category: "characters",

@@ -62,7 +62,9 @@
     "prop-lamp-london",
     "prop-pillar",
     "outfit-lumi-wizard",
-    "acc-cape-star"
+    "acc-cape-star",
+    "char-pipo",
+    "char-mila"
   ];
 
   const WORLD_GIFT_LABELS = {
@@ -77,7 +79,9 @@
     "prop-lamp-london": { title: "London-Lampe!", subtitle: "Leuchtet wie eine rote Telefonzelle." },
     "prop-pillar": { title: "Antike Deko!", subtitle: "Eine kleine Römer-Säule." },
     "outfit-lumi-wizard": { title: "Zauberer-Robe!", subtitle: "Ein magisches Outfit für Lumi & Freunde!" },
-    "acc-cape-star": { title: "Sternen-Umhang!", subtitle: "Passt allen deinen Freunden!" }
+    "acc-cape-star": { title: "Sternen-Umhang!", subtitle: "Passt allen deinen Freunden!" },
+    "char-pipo": { title: "Winter-Überraschung!", subtitle: "Pinguin Pipo watschelt fröhlich herbei!" },
+    "char-mila": { title: "Wald-Freundin!", subtitle: "Rehkitz Mila möchte einziehen!" }
   };
 
   function cloneJson(obj) {
