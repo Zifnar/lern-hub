@@ -786,7 +786,7 @@
         eyes: { x: 53, y: 34, w: 58 },
         neck: { x: 52, y: 56, w: 40 },
         cape: { x: 52, y: 45, w: 96 },
-        hand: { x: 11, y: 52, w: 36 }
+        hand: { x: 11, y: 65, w: 36 }
       },
       outfitSprites: {
         "outfit-lumi-pajama": "assets/img/world/char-pipo-pajama.png",
@@ -819,7 +819,7 @@
         eyes: { x: 45, y: 35, w: 56 },
         neck: { x: 48, y: 56, w: 40 },
         cape: { x: 49, y: 48, w: 94 },
-        hand: { x: 10, y: 46, w: 36 }
+        hand: { x: 46, y: 64, w: 36 }
       },
       outfitSprites: {
         "outfit-lumi-pajama": "assets/img/world/char-stella-pajama.png",
@@ -848,11 +848,11 @@
       imgSrc: "assets/img/world/char-mila.png",
       tags: ["character", "hold-owner", "wear-owner", "outfit-owner"],
       anchors: {
-        hat: { x: 49, y: 11, w: 40 },
-        eyes: { x: 49, y: 38, w: 56 },
+        hat: { x: 47, y: 12, w: 40 },
+        eyes: { x: 48, y: 39, w: 56 },
         neck: { x: 49, y: 58, w: 38 },
         cape: { x: 50, y: 48, w: 92 },
-        hand: { x: 13, y: 45, w: 34 }
+        hand: { x: 20, y: 69, w: 34 }
       },
       outfitSprites: {
         "outfit-lumi-pajama": "assets/img/world/char-mila-pajama.png",
@@ -881,11 +881,11 @@
       imgSrc: "assets/img/world/char-momo.png",
       tags: ["character", "hold-owner", "wear-owner", "outfit-owner"],
       anchors: {
-        hat: { x: 50, y: 10, w: 42 },
-        eyes: { x: 50, y: 36, w: 58 },
+        hat: { x: 49, y: 10, w: 42 },
+        eyes: { x: 50, y: 35, w: 58 },
         neck: { x: 52, y: 56, w: 40 },
         cape: { x: 52, y: 48, w: 94 },
-        hand: { x: 9, y: 45, w: 36 }
+        hand: { x: 10, y: 51, w: 35 }
       },
       outfitSprites: {
         "outfit-lumi-pajama": "assets/img/world/char-momo-pajama.png",
